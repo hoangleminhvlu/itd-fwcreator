@@ -1,0 +1,62 @@
+##################################################################
+##########  iThunderClouds - Servers #############################
+##################################################################
+[GateWay]
+DESC=iThunderClouds GateWay Box
+PKGS=itd-gateway
+DEPS=base-pc
+
+[GateWayE]
+DESC=iThunderClouds GateWayE Box
+PKGS=itd-gateway
+DEPS=base-efi
+
+[CamBox]
+DESC=iThunderClouds Camera Box
+PKGS=itd-cambox
+DEPS=base-pc
+
+[CamBoxE]
+DESC=iThunderClouds CameraE Box
+PKGS=itd-cambox
+DEPS=base-efi
+
+[Director]
+DESC=iThunderClouds Director Box
+PKGS=itd-director
+DEPS=base-pc
+
+[DirectorE]
+DESC=iThunderClouds DirectorE Box
+PKGS=itd-director
+DEPS=base-efi
+
+[WifiGate]
+DESC=iThunderClouds Wifi-LAN GateWay Box
+PKGS=itd-wifigate
+DEPS=base-pc
+
+[WifiGateE]
+DESC=iThunderClouds Wifi-LAN GateWayE Box
+PKGS=itd-wifigate
+DEPS=base-efi
+
+[EdgeAI]
+DESC=iThunderClouds EdgeAI Box
+PKGS=itd-gateway itd-faceid
+DEPS=base-pc
+
+[EdgeAIE]
+DESC=iThunderClouds EdgeAIE Box
+PKGS=itd-gateway itd-faceid
+DEPS=base-efi
+
+[AIBox]
+DESC=iThunderClouds AI-Box
+PKGS=itd-aibox
+DEPS=base-pc
+
+[AIBoxE]
+DESC=iThunderClouds AI-BoxE
+PKGS=itd-aibox
+DEPS=base-efi

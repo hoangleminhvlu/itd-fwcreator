@@ -1,0 +1,25 @@
+# Site configuration for the itd-fwcreator shell scripts.
+#
+# Copy this file to /etc/itd-fwcreator.conf on the build server (or point the
+# ITD_FWCREATOR_CONF environment variable at your copy), fill in the values,
+# and make it readable by root only:
+#     sudo install -m 600 itd-fwcreator.conf.sample /etc/itd-fwcreator.conf
+# Never commit the filled-in file.
+
+# --- LDAP: firmware version number (Project-Create-Resolute-Firmware.sh) ---
+LDAP_URI="ldap://127.0.0.1:389"
+LDAP_BIND_DN="cn=manager,dc=example,dc=com"
+LDAP_BIND_PW="change-me"
+# Entry whose destinationIndicator attribute stores the firmware version
+LDAP_VERSION_DN="ou=Clouds,dc=example,dc=com"
+
+# --- Servers that receive new firmware with scp (space separated) ---
+DEPLOY_SERVERS="192.0.2.10 192.0.2.11"
+# Port checked with nc before copying (scp itself uses ~/.ssh/config)
+DEPLOY_SSH_PORT="22"
+
+# --- Support server for create_ISO*.sh ---
+# Example: SUPPORT_IPS="$( /usr/bin/dig +short support.example.com )"
+SUPPORT_IPS="127.0.0.1"
+SUPPORT_SSH_PORTS="22"
+RSYNC_PASSWORD="change-me"

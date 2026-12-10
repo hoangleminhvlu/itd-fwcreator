@@ -1,0 +1,32 @@
+##################################################################
+########### iThunderClouds Core Set  #############################
+##################################################################
+[Live]
+DESC=iThunderClouds Live environment
+PKGS=live-boot httpfs2
+DEPS=
+
+[Locale-en]
+DESC=iThunderClouds English language support
+PKGS=itd-locale-en
+DEPS=
+
+[Locale-vi]
+DESC=iThunderClouds Vietnamese language support
+PKGS=itd-locale-vi
+DEPS=
+
+[Base]
+DESC=iThunderClouds Base Box
+PKGS=itd-repo
+DEPS=live locale-en locale-vi
+
+[Base-PC]
+DESC=iThunderClouds Live environment (Legacy Boot)
+PKGS=grub-pc
+DEPS=base
+
+[Base-EFI]
+DESC=iThunderClouds Live environment (EFI Boot)
+PKGS=grub-efi
+DEPS=base

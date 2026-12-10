@@ -1,0 +1,5 @@
+usr/sbin/policy-rc.d
+usr/share/pdk
+boot
+initrd.img
+vmlinuz

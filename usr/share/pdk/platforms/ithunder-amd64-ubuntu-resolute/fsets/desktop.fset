@@ -1,0 +1,12 @@
+##################################################################
+##########  iThunderClouds Desktops ##############################
+##################################################################
+[AIPC]
+DESC=iThunderClouds AIPC (Legacy Boot)
+PKGS=itd-aipc google-chrome-stable totem
+DEPS=base-pc
+
+[AIPCE]
+DESC=iThunderClouds CloudPC (EFI Boot)
+PKGS=itd-aipc google-chrome-stable totem
+DEPS=base-efi

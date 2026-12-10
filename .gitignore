@@ -1,0 +1,15 @@
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Python 2 bootstrap files, not needed by the Python 3 version
+usr/share/pdk/Python-2.7.18.tgz
+usr/share/pdk/get-pip.py
+
+# Site configuration with passwords and server addresses (never commit)
+itd-fwcreator.conf
+
+# Build output
+*.img
+*.iso
+*.mic.tar.bz2
