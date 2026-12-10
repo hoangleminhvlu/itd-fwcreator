@@ -35,9 +35,15 @@ fi
 # /data; the path is now fixed (override with PROJECT_PATH=...).
 project_path="${PROJECT_PATH:-/data/iTC-R}"
 deploy_path="/export/community/Deploy/Firmware"
-if [ ! -x "$project_path/bin/bash" ]
+if [ ! -x "$project_path/bin/bash" ] || [ ! -x "$project_path/usr/bin/mksquashfs" ]
 then
-    /usr/bin/echo "Error: $project_path has no buildroot. Run Project-Create-Resolute.sh first."
+    /usr/bin/echo "Error: the buildroot in $project_path is missing or incomplete. Run Project-Create-Resolute.sh first."
+    exit 1
+fi
+# The USB image file system is made on the build server itself
+if ! command -v mkfs.vfat > /dev/null
+then
+    /usr/bin/echo "Error: mkfs.vfat not found on this server. Install it with: sudo apt install dosfstools"
     exit 1
 fi
 if [ ! -d "$project_path/targets" ] || [ -z "$( /usr/bin/ls -A $project_path/targets )" ]

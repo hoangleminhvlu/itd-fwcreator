@@ -209,16 +209,35 @@ class Project(FileSystem):
         """
         return super(Project, self).installPackages(self.platform.buildroot_packages + self.platform.buildroot_extras)
 
-    def is_buildroot_complete(self):
-        """True when the project directory holds an installed buildroot.
-        Images are made by running mksquashfs and friends inside it."""
+    # Programs that image creation runs inside the buildroot, and the package
+    # (from buildroot_extras) that provides each one.
+    BUILDROOT_TOOLS = [
+        ('usr/bin/mksquashfs', 'squashfs-tools'),
+        ('usr/bin/syslinux', 'syslinux'),
+    ]
+
+    def has_base_system(self):
+        """True when debootstrap (or the rootstrap) has populated the project."""
         return os.path.isfile(os.path.join(self.path, 'bin', 'bash'))
 
+    def missing_buildroot_tools(self):
+        """Return the packages whose tools are missing from the buildroot."""
+        return [pkg for path, pkg in Project.BUILDROOT_TOOLS
+                if not os.path.exists(os.path.join(self.path, path))]
+
+    def is_buildroot_complete(self):
+        """True when the project directory holds a base system plus the
+        buildroot packages.  Images are made by running mksquashfs and
+        syslinux inside it, so a bare debootstrap is not enough."""
+        return self.has_base_system() and not self.missing_buildroot_tools()
+
     def repair_buildroot(self, use_rootstrap = True):
-        """(Re)install the buildroot into an existing project directory,
-        keeping the targets/ directory and everything in it."""
-        self.platform.createChroot(self.path, use_rootstrap,
-            callback = self.progress_callback, remove_on_error = False)
+        """Finish the buildroot of an existing project directory, keeping the
+        targets/ directory and everything in it: install the base system if
+        it is missing, then (re)install the buildroot packages."""
+        if not self.has_base_system():
+            self.platform.createChroot(self.path, use_rootstrap,
+                callback = self.progress_callback, remove_on_error = False)
         return self.install()
 
     def umount(self, directory_set = None):

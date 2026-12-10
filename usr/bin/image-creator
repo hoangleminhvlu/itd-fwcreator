@@ -453,11 +453,16 @@ def create_project(options):
         if proj.is_buildroot_complete():
             print("Project %s already exist!" % (options.project_name), file=sys.stderr)
             sys.exit(1)
-        # The project is registered but its directory has no buildroot (for
-        # example only targets/ is there).  Images cannot be made without it,
-        # so install it now and keep the existing targets.
-        print("Project %s exists but has no buildroot in %s, installing it now (targets are kept)" % (options.project_name, proj.path))
+        # The project is registered but its buildroot is missing or was left
+        # half installed (for example only targets/ is there, or the package
+        # install failed so mksquashfs is missing).  Images cannot be made
+        # without it, so finish it now and keep the existing targets.
+        if proj.has_base_system():
+            print("Project %s is missing buildroot packages (%s), installing them now (targets are kept)" % (options.project_name, " ".join(proj.missing_buildroot_tools())))
+        else:
+            print("Project %s exists but has no buildroot in %s, installing it now (targets are kept)" % (options.project_name, proj.path))
         proj.repair_buildroot(options.use_rootstrap)
+        check_buildroot(proj)
         return
     if options.platform_name not in sdk.platforms:
         print("%s: is not a valid platform name" % options.platform_name, file=sys.stderr)
@@ -468,6 +473,15 @@ def create_project(options):
         sys.exit(1)
     proj = sdk.create_project(options.project_path, options.project_name, options.project_desc, sdk.platforms[options.platform_name], options.use_rootstrap)
     proj.install()
+    check_buildroot(proj)
+
+def check_buildroot(proj):
+    """Exit with an error when the buildroot still lacks the image tools."""
+    missing = proj.missing_buildroot_tools()
+    if missing:
+        print("Error: the buildroot in %s still lacks: %s" % (proj.path, " ".join(missing)), file=sys.stderr)
+        print("Check the apt output above, then run create-project again.", file=sys.stderr)
+        sys.exit(1)
 
 def delete_project(options):
     if not options.project_name in sdk.projects:
@@ -578,7 +592,10 @@ def create_image(options):
         sys.exit(1)
     if not proj.is_buildroot_complete():
         # mksquashfs, syslinux and depmod run inside the project buildroot
-        print("Error: project %s has no buildroot in %s, so no image can be made." % (proj.name, proj.path), file=sys.stderr)
+        if proj.has_base_system():
+            print("Error: the buildroot of project %s in %s lacks: %s, so no image can be made." % (proj.name, proj.path, " ".join(proj.missing_buildroot_tools())), file=sys.stderr)
+        else:
+            print("Error: project %s has no buildroot in %s, so no image can be made." % (proj.name, proj.path), file=sys.stderr)
         print("Install it with: image-creator --command=create-project --platform-name=%s --project-name=%s --project-description=%s --project-path=%s" % (proj.platform.name, proj.name, "'%s'" % proj.desc, proj.path), file=sys.stderr)
         sys.exit(1)
     if options.cmd == 'create-live-usb':

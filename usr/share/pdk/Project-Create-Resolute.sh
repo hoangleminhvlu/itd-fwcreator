@@ -9,7 +9,10 @@
 # build the images) plus targets/.  Check for the buildroot itself, not just
 # the directory: an existing /data/iTC-R with only targets/ inside cannot make
 # images.  create-project installs a missing buildroot and keeps targets/.
-if [ ! -x "/data/iTC-R/bin/bash" ]
+# mksquashfs (squashfs-tools) is checked too: it is installed with the other
+# buildroot packages after the base system, and a failed package install used
+# to leave a buildroot that could not make images.
+if [ ! -x "/data/iTC-R/bin/bash" ] || [ ! -x "/data/iTC-R/usr/bin/mksquashfs" ]
 then
     /usr/bin/echo "#############################################################################"
     /usr/bin/echo "	Creating the iThunderClouds Project buildroot..."
@@ -21,9 +24,9 @@ then
                         --project-path='/data/iTC-R'
 fi
 
-if [ ! -x "/data/iTC-R/bin/bash" ]
+if [ ! -x "/data/iTC-R/bin/bash" ] || [ ! -x "/data/iTC-R/usr/bin/mksquashfs" ]
 then
-    /usr/bin/echo "No firmware buildroot created in /data/iTC-R!"
+    /usr/bin/echo "The firmware buildroot in /data/iTC-R is incomplete, see the errors above!"
     exit 1
 fi
 /usr/bin/mkdir -p /data/iTC-R/targets
