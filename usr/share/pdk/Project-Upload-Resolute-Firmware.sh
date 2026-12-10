@@ -15,7 +15,7 @@ then
 fi
 . "$ITD_CONF"
 
-curdir=$( /bin/pwd )
+project_path="${PROJECT_PATH:-/data/iTC-R}"
 
 /usr/bin/echo "#############################################################################"
 /usr/bin/echo "	Uploading firmware for iThunderClouds. Please select a name:"
@@ -42,7 +42,7 @@ do
     /usr/bin/echo "	Saving $f firmware to $target_path..."
     /usr/bin/echo "###############################################################################"
     firmware_path="/media/firmware/$f"
-    image_path="$curdir/iTC-N/targets/$f/image/$f.img"
+    image_path="$project_path/targets/$f/image/$f.img"
     /usr/bin/mkdir -p $firmware_path
     /usr/bin/mkdir -p $target_path
     /usr/bin/chmod 644 $target_path/*

@@ -30,11 +30,25 @@ then
     /usr/bin/echo "destinationIndicator: $version" >> /tmp/update-cloupc-version
     /usr/bin/ldapmodify -H "$LDAP_URI" -x -w "$LDAP_BIND_PW" -D "$LDAP_BIND_DN" -f /tmp/update-cloupc-version
 fi
-curdir=$( /usr/bin/pwd )
+# Project made by Project-Create-Resolute.sh.  Images used to be looked up
+# under the current directory, so the script only worked when started from
+# /data; the path is now fixed (override with PROJECT_PATH=...).
+project_path="${PROJECT_PATH:-/data/iTC-R}"
+deploy_path="/export/community/Deploy/Firmware"
+if [ ! -x "$project_path/bin/bash" ]
+then
+    /usr/bin/echo "Error: $project_path has no buildroot. Run Project-Create-Resolute.sh first."
+    exit 1
+fi
+if [ ! -d "$project_path/targets" ] || [ -z "$( /usr/bin/ls -A $project_path/targets )" ]
+then
+    /usr/bin/echo "Error: no targets in $project_path/targets. Create one with Project-Create-Resolute.sh (NewTarget)."
+    exit 1
+fi
 /usr/bin/echo "###############################################################################"
 /usr/bin/echo "	Creating firmware for iThunderClouds. Please select a name:"
 /usr/bin/echo "###############################################################################"
-cd /export/community/Deploy/Firmware
+cd "$project_path/targets"
 select fwlist in * All;
 do
     /usr/bin/echo You picked $fwlist \($REPLY\)
@@ -49,7 +63,7 @@ then
 fi
 for f in $fwlist
 do
-    target_path="/export/community/Deploy/Firmware/$f"
+    target_path="$deploy_path/$f"
     #/bin/echo "#############################################################################"
     #/bin/echo "	Updating $f firmware..."
     #/bin/echo "#############################################################################"
@@ -58,8 +72,12 @@ do
     /usr/bin/echo "	Creating $f firmware..."
     /usr/bin/echo "###############################################################################"
     firmware_path="/media/firmware/$f"
-    image_path="$curdir/iTC-R/targets/$f/image/$f.img"
-    /usr/bin/image-creator --command=create-live-usb --project-name='iThunderClouds-Resolute' --target-name="$f" --image-name="$f.img"
+    image_path="$project_path/targets/$f/image/$f.img"
+    if ! /usr/bin/image-creator --command=create-live-usb --project-name='iThunderClouds-Resolute' --target-name="$f" --image-name="$f.img"
+    then
+        /usr/bin/echo "Error: creating the $f image failed, skipping it."
+        continue
+    fi
     /usr/bin/echo "###############################################################################"
     /usr/bin/echo "	Saving $f firmware to $target_path..."
     /usr/bin/echo "###############################################################################"

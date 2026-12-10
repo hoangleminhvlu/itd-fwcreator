@@ -223,6 +223,9 @@ class SDK(object):
         install_path = os.path.realpath(os.path.abspath(os.path.expanduser(parent_path)))
         self.status_label_callback("Creating the project chroot environment")
         platform.createChroot(install_path, use_rootstrap, callback = self.progress_callback)
+        targets_path = os.path.join(install_path, 'targets')
+        if not os.path.isdir(targets_path):
+            os.makedirs(targets_path)
         # create the config file
         self.status_label_callback("Creating Config file")
         config_path = os.path.join(self.config_path, "%s.proj" % name)

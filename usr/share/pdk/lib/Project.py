@@ -191,13 +191,14 @@ class Project(FileSystem):
         self.progress_callback = progress_callback
         FileSystem.__init__(self, self.path, progress_callback = progress_callback)
 
-        # Create our targets directory
+        # Instantiate all targets.  The targets directory is only created by
+        # create_target(): creating it here made an empty project directory
+        # appear as soon as any command loaded a registered project, which hid
+        # a project whose buildroot was never installed.
+        self.targets = {}
         targets_path = os.path.join(self.path, 'targets')
         if not os.path.isdir(targets_path):
-            os.makedirs(targets_path)
-
-        # Instantiate all targets
-        self.targets = {}
+            return
         for dirname in os.listdir(targets_path):
             target = Target(dirname, self, self.progress_callback)
             self.targets[target.name] = target
@@ -207,6 +208,18 @@ class Project(FileSystem):
         Install all the packages defined by Platform.buildroot_packages
         """
         return super(Project, self).installPackages(self.platform.buildroot_packages + self.platform.buildroot_extras)
+
+    def is_buildroot_complete(self):
+        """True when the project directory holds an installed buildroot.
+        Images are made by running mksquashfs and friends inside it."""
+        return os.path.isfile(os.path.join(self.path, 'bin', 'bash'))
+
+    def repair_buildroot(self, use_rootstrap = True):
+        """(Re)install the buildroot into an existing project directory,
+        keeping the targets/ directory and everything in it."""
+        self.platform.createChroot(self.path, use_rootstrap,
+            callback = self.progress_callback, remove_on_error = False)
+        return self.install()
 
     def umount(self, directory_set = None):
         """Unmount all the directories in our project and any targets in our

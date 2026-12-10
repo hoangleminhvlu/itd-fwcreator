@@ -449,8 +449,16 @@ def list_targets(options):
 
 def create_project(options):
     if options.project_name in sdk.projects:
-        print("Project %s already exist!" % (options.project_name), file=sys.stderr)
-        sys.exit(1)
+        proj = sdk.projects[options.project_name]
+        if proj.is_buildroot_complete():
+            print("Project %s already exist!" % (options.project_name), file=sys.stderr)
+            sys.exit(1)
+        # The project is registered but its directory has no buildroot (for
+        # example only targets/ is there).  Images cannot be made without it,
+        # so install it now and keep the existing targets.
+        print("Project %s exists but has no buildroot in %s, installing it now (targets are kept)" % (options.project_name, proj.path))
+        proj.repair_buildroot(options.use_rootstrap)
+        return
     if options.platform_name not in sdk.platforms:
         print("%s: is not a valid platform name" % options.platform_name, file=sys.stderr)
         sys.exit(1)
@@ -561,7 +569,18 @@ def install_fset(options):
         target.installFset(fset, fsets = fsets, debug_pkgs = options.debug)
 
 def create_image(options):
+    if not options.project_name in sdk.projects:
+        print("Project %s does not exist" % (options.project_name), file=sys.stderr)
+        sys.exit(1)
     proj = sdk.projects[options.project_name]
+    if not options.target_name in proj.targets:
+        print("Target %s does not exist" % (options.target_name), file=sys.stderr)
+        sys.exit(1)
+    if not proj.is_buildroot_complete():
+        # mksquashfs, syslinux and depmod run inside the project buildroot
+        print("Error: project %s has no buildroot in %s, so no image can be made." % (proj.name, proj.path), file=sys.stderr)
+        print("Install it with: image-creator --command=create-project --platform-name=%s --project-name=%s --project-description=%s --project-path=%s" % (proj.platform.name, proj.name, "'%s'" % proj.desc, proj.path), file=sys.stderr)
+        sys.exit(1)
     if options.cmd == 'create-live-usb':
         proj.create_live_usb(options.target_name, options.image_name)
     elif options.cmd == 'create-live-usbrw':

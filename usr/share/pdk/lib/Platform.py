@@ -107,17 +107,22 @@ class Platform(object):
         return "Platform( %s, '%s')" % (self.path, self.name)
 
     def __createRootstrap(self, chroot_dir, rootstrap_file, callback = None):
-        cmd = "tar -jcpvf %s -C %s ." % (rootstrap_file, chroot_dir)
+        # targets/ is excluded: when an existing project is repaired its
+        # targets live inside chroot_dir and must not end up in the cache.
+        cmd = "tar -jcpvf %s --exclude=./targets -C %s ." % (rootstrap_file, chroot_dir)
         output = []
         result = pdk_utils.execCommand(cmd, output = output, callback = callback)
         if result != 0:
-            print("ERROR: Unable to archive rootstrap!", file=sys.stderr)
-            pdk_utils.rmtree(chroot_dir, callback = callback)
-            # FIXME: Better exception here
-            raise ValueError(" ".join(output))
+            # The rootstrap is only a cache for the next chroot: keep the
+            # chroot that was just built and drop the broken archive.
+            print("WARNING: Unable to archive rootstrap %s, continuing without it" % rootstrap_file, file=sys.stderr)
+            if os.path.exists(rootstrap_file):
+                os.remove(rootstrap_file)
 
-    def aptCreateChroot(self, chroot_dir, use_rootstrap, callback = None):
-        """Create chroot in chroot_dir for using APT tools"""
+    def aptCreateChroot(self, chroot_dir, use_rootstrap, callback = None, remove_on_error = True):
+        """Create chroot in chroot_dir for using APT tools.  remove_on_error
+        False keeps chroot_dir when unpacking the rootstrap fails (used when
+        repairing an existing project, whose targets/ must not be deleted)."""
         if not os.path.exists(chroot_dir):
             os.makedirs(chroot_dir)
         target_os = self.target_os
@@ -131,7 +136,8 @@ class Platform(object):
             result = pdk_utils.execCommand(cmd, output = output, callback = callback)
             if result != 0:
                 print("ERROR: Unable to rootstrap %s from %s!" % (rootstrap_file, self.name), file=sys.stderr)
-                pdk_utils.rmtree(chroot_dir, callback = callback)
+                if remove_on_error:
+                    pdk_utils.rmtree(chroot_dir, callback = callback)
                 # FIXME: Better exception here
                 raise ValueError(" ".join(output))
         # Setup copies of some useful files from the host into the chroot
@@ -184,7 +190,7 @@ class Platform(object):
         if use_rootstrap == True:
             self.__createRootstrap(chroot_dir, rootstrap_file, callback = None)
 
-    def yumCreateChroot(self, chroot_dir, use_rootstrap, callback = None):
+    def yumCreateChroot(self, chroot_dir, use_rootstrap, callback = None, remove_on_error = True):
         if not os.path.exists(chroot_dir):
             os.makedirs(chroot_dir)
         target_os = self.target_os

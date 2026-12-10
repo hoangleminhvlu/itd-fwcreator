@@ -5,10 +5,14 @@
 # Author: Hoang Le Minh <hlminh@cloudgate.vn>
 # Last updated: 06 Oct 2026
 ###############################################################################
-if [ ! -d "/data/iTC-R" ]
+# The project directory holds the buildroot (a full Ubuntu system used to
+# build the images) plus targets/.  Check for the buildroot itself, not just
+# the directory: an existing /data/iTC-R with only targets/ inside cannot make
+# images.  create-project installs a missing buildroot and keeps targets/.
+if [ ! -x "/data/iTC-R/bin/bash" ]
 then
     /usr/bin/echo "#############################################################################"
-    /usr/bin/echo "	Creating a new iThunderClouds Project..."
+    /usr/bin/echo "	Creating the iThunderClouds Project buildroot..."
     /usr/bin/echo "#############################################################################"
     /usr/bin/image-creator --command=create-project \
                         --platform-name='ithunder-amd64-ubuntu-resolute' \
@@ -17,11 +21,12 @@ then
                         --project-path='/data/iTC-R'
 fi
 
-if [ ! -d "/data/iTC-R" ]
+if [ ! -x "/data/iTC-R/bin/bash" ]
 then
-    /usr/bin/echo "No firmware directory created!"
+    /usr/bin/echo "No firmware buildroot created in /data/iTC-R!"
     exit 1
 fi
+/usr/bin/mkdir -p /data/iTC-R/targets
 /usr/bin/echo "#############################################################################"
 /usr/bin/echo "	Firmware Utility for iThunderClouds. Please select a target name:"
 /usr/bin/echo "#############################################################################"
